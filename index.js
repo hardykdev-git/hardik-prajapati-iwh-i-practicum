@@ -1,3 +1,4 @@
+require('dotenv').config();
 const express = require('express');
 const axios = require('axios');
 const app = express();
@@ -8,7 +9,43 @@ app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
 // * Please DO NOT INCLUDE the private app access token in your repo. Don't do this practicum in your normal account.
-const PRIVATE_APP_ACCESS = '';
+const PRIVATE_APP_ACCESS = process.env.PRIVATE_APP_ACCESS;
+
+// Machines custom object and the properties shown in the app.
+const CUSTOM_OBJECT_TYPE = process.env.CUSTOM_OBJECT_TYPE || '2-273904115';
+const PROPERTIES = ['name', 'model', 'year'];
+const HUBSPOT_API = process.env.HUBSPOT_BASE_URL || 'https://api.hubapi.com';
+
+const headers = {
+    Authorization: `Bearer ${PRIVATE_APP_ACCESS}`,
+    'Content-Type': 'application/json'
+};
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// Sends a request to HubSpot and retries up to 3 times when rate limited (429).
+async function hubspotRequest(config, attempt = 0) {
+    try {
+        return await axios({ ...config, headers });
+    } catch (error) {
+        const status = error.response && error.response.status;
+        if (status === 429 && attempt < 3) {
+            const retryAfter = Number(error.response.headers['retry-after']);
+            const wait = retryAfter > 0 ? retryAfter * 1000 : 1000 * 2 ** attempt;
+            console.warn(`HubSpot rate limit reached. Retrying in ${wait}ms`);
+            await sleep(wait);
+            return hubspotRequest(config, attempt + 1);
+        }
+        throw error;
+    }
+}
+
+function describeError(error) {
+    if (error.response) {
+        return `HubSpot returned ${error.response.status}: ${error.response.data && error.response.data.message}`;
+    }
+    return error.message;
+}
 
 // TODO: ROUTE 1 - Create a new app.get route for the homepage to call your custom object data. Pass this data along to the front-end and create a new pug template in the views folder.
 
