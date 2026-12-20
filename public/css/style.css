@@ -75,3 +75,8 @@ input[type="submit"] {
 .records th {
     background-color: #f5f5f5;
 }
+
+.form-error {
+    color: #b00020;
+    margin: 1rem 0;
+}
