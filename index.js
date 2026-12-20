@@ -73,7 +73,26 @@ app.get('/update-cobj', (req, res) => {
 
 // TODO: ROUTE 3 - Create a new app.post route for the custom objects form to create or update your custom object data. Once executed, redirect the user to the homepage.
 
-// * Code for Route 3 goes here
+app.post('/update-cobj', async (req, res) => {
+    const formTitle = 'Update Custom Object Form | Integrating With HubSpot I Practicum';
+    const properties = {};
+    for (const key of PROPERTIES) {
+        const value = (req.body[key] || '').trim();
+        if (!value) {
+            return res.status(400).render('updates', { title: formTitle, error: `Please fill in ${key}.` });
+        }
+        properties[key] = value;
+    }
+
+    const url = `${HUBSPOT_API}/crm/v3/objects/${CUSTOM_OBJECT_TYPE}`;
+    try {
+        await hubspotRequest({ method: 'post', url, data: { properties } });
+        res.redirect('/');
+    } catch (error) {
+        console.error(describeError(error));
+        res.status(500).render('updates', { title: formTitle, error: 'HubSpot could not save the machine. Please try again.' });
+    }
+});
 
 /** 
 * * This is sample code to give you a reference for how you should structure your calls. 
