@@ -1,0 +1,25 @@
+doctype html
+html
+    head
+        title= `${title}`
+        meta(name="viewport" content="width=device-width, initial-scale=1")
+        link(rel="stylesheet", href="/css/style.css")
+    body
+        h1 Machines
+        p.page-actions
+            a(href="/update-cobj") Add to this table
+        table.records
+            thead
+                tr
+                    th Name
+                    th Model
+                    th Year
+            tbody
+                each record in data
+                    tr
+                        td= record.properties.name
+                        td= record.properties.model
+                        td= record.properties.year
+                else
+                    tr
+                        td(colspan="3") No machines yet.
