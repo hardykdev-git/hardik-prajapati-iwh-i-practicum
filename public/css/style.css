@@ -56,3 +56,22 @@ input[type="submit"] {
     padding: .375rem 1rem;
     margin-top: 10px;
 }
+.page-actions {
+    margin: 0 1rem 1rem;
+}
+
+.records {
+    margin: 0 1rem;
+    border-collapse: collapse;
+    min-width: 60%;
+}
+
+.records th, .records td {
+    border: solid 1px lightgrey;
+    padding: .5rem 1rem;
+    text-align: left;
+}
+
+.records th {
+    background-color: #f5f5f5;
+}
